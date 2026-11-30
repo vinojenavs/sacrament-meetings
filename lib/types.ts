@@ -1,8 +1,9 @@
+
 export type MeetingType = 
- | 'Testimony'
- | 'Regular'
- | 'Stake'
- | 'General'
+ | 'testimony'
+ | 'regular'
+ | 'stake'
+ | 'general'
 
 export interface Hymn {
    number: number;
@@ -25,7 +26,7 @@ export interface SacramentMeeting {
     meetingType: MeetingType;
     presiding: string;
     conducting: string;
-    announcement?: string[];
+    announcements?: string[];
     openingHymn: Hymn;
     openingPrayer: string;
     wardBusiness: WardBusinessItem[];

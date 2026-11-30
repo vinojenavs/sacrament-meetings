@@ -4,6 +4,7 @@ import MeetingCard from "@/components/MeetingCard";
 import type { SacramentMeeting } from "@/lib/types";
 import { getServerBaseUrl } from "@/lib/server-url";
 import { Pagination } from "@/components/Pagination";
+import Link from "next/link";
 
 type MeetingsResponse = {
     meetings: SacramentMeeting[];
@@ -57,17 +58,20 @@ export default async function MeetingsPage(props: {
                     No meetings are currently available.
                 </p>
             ) : (
-                <div className="grid gap-6 md:grid-cols-2">
-                    {meetings.map((meeting) => (
-                        <MeetingCard
-                            key={meeting.id}
-                            meeting={meeting}
-                        />
-                    ))}
+                <div>
+                    <div className="grid gap-6 md:grid-cols-2">
+                        {meetings.map((meeting) => (
+                            <MeetingCard
+                                key={meeting.id}
+                                meeting={meeting}
+                            />
+                        ))}
+                    </div>
+                    <Link href="/meetings/new" className="inline-block mt-4 bg-green-700 text-white px-4 py-2 rounded-lg hover:bg-green-500 m-4">Create New Meeting</Link>
                 </div>
             )}
             {totalPages > 1 && (
-                <Pagination totalPages={totalPages}/>
+                <Pagination totalPages={totalPages} />
             )}
         </div>
     );

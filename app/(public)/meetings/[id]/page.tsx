@@ -1,4 +1,4 @@
-
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +12,8 @@ interface MeetingPageProps {
         id: string;
     }>;
 }
+
+export const instant = false;
 
 async function MeetingContent({
     params,
@@ -43,9 +45,10 @@ async function MeetingContent({
     return <MeetingDetail meeting={meeting} />;
 }
 
-export default function MeetingPage({
+export default async function MeetingPage({
     params,
 }: MeetingPageProps) {
+    await connection();
     return (
         <div className="mx-auto max-w-4xl px-6 py-10">
             <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">
