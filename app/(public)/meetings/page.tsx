@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -13,6 +14,11 @@ type MeetingsResponse = {
     currentPage: number;
     totalPages: number;
     totalMeetings: number;
+};
+
+export const metadata: Metadata = {
+  title: "All Meetings",
+  description: "Browse previous and upcoming sacrament meeting agendas.",
 };
 
 async function fetchMeetings(
