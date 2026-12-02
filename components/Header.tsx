@@ -1,6 +1,4 @@
-"use client"
-
-import NavLinks from "./NavLinks";
+import NavBar from "./NavBar";
 import { Suspense } from "react";
 
 const today = new Intl.DateTimeFormat("en-US", {
@@ -23,7 +21,7 @@ export default function Header() {
                     </nav>
                 }
             >
-                <NavLinks />
+                <NavBar />
             </Suspense>
         </header>
     );

@@ -6,6 +6,7 @@ import MeetingDetail from "@/components/MeetingDetail";
 import type { SacramentMeeting } from "@/lib/types";
 import { getServerBaseUrl } from "@/lib/server-url";
 import PrintButton from "@/components/PrintButton";
+import { auth } from "@/auth";
 
 interface MeetingPageProps {
     params: Promise<{
@@ -42,7 +43,9 @@ async function MeetingContent({
     const meeting =
         (await response.json()) as SacramentMeeting;
 
-    return <MeetingDetail meeting={meeting} />;
+    const session = await auth();
+
+    return <MeetingDetail meeting={meeting} isLoggedIn={!!session?.user} />;
 }
 
 export default async function MeetingPage({

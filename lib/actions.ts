@@ -1,5 +1,4 @@
 'use server';
-
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { notFound, redirect } from 'next/navigation';
@@ -9,6 +8,12 @@ import {
   deleteMeeting as deleteMeetingDB,
 } from './meetings-db';
 import type { MeetingType } from './types';
+import { AuthError } from "next-auth";
+import { signIn, signOut } from "@/auth";
+import { neon } from '@neondatabase/serverless';
+import { auth } from '@/auth';
+
+const sql = neon(process.env.DATABASE_URL!);
 
 export type ActionState = {
   error?: string;
@@ -76,6 +81,17 @@ const MeetingFormSchema = z.object({
     .max(255),
 });
 
+const LoginSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+const SignupSchema = z.object({
+  name: z.string().trim().min(2, "Name must have at least 2 characters.").max(100),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
 function parseJSON(value: FormDataEntryValue | null, fieldName: string) {
   if (typeof value !== 'string') {
     throw new Error(`Missing or invalid JSON field: ${fieldName}`);
@@ -109,6 +125,11 @@ export async function createMeeting(
   formData: FormData
 ): Promise<ActionState> {
   let raw: unknown;
+
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login");
+  }
 
   try {
     raw = extractMeetingData(formData);
@@ -159,6 +180,10 @@ export async function updateMeeting(
   }
 
   let raw: unknown;
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login");
+  }
 
   try {
     raw = extractMeetingData(formData);
@@ -208,6 +233,11 @@ export async function deleteMeeting(id: number) {
     redirect(`/meetings?error=Invalid meeting ID`);
   }
 
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login");
+  }
+
   try {
     const deleted = await deleteMeetingDB(id);
 
@@ -225,4 +255,42 @@ export async function deleteMeeting(id: number) {
     console.error('deleteMeeting database error:', error);
     redirect(`/meetings?error=Unable to delete meeting`);
   }
+}
+
+export type FormState = string | undefined;
+
+export async function authenticate(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = LoginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+
+  if (!parsed.success) {
+    return parsed.error.issues[0]?.message ?? "Invalid email or password.";
+  }
+
+  try {
+    await signIn("credentials", {
+      email: parsed.data.email,
+      password: parsed.data.password,
+      redirectTo: "/dashboard",
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case "CredentialsSignin":
+          return "Invalid email or password.";
+        default:
+          return "Unable to sign in right now. Please try again.";
+      }
+    }
+    throw error;
+  }
+}
+
+export async function handleSignOut(): Promise<void> {
+  await signOut({ redirectTo: "/login" });
 }
